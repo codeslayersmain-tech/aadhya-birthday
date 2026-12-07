@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make a Wish &amp; Cut the Cake 🎂 | Happy Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fff7fa;
+      --bg-blush: #ffe3ed;
+      --bg-petal: #ffd2e3;
+      --rose-main: #e66897;
+      --rose-deep: #be3e70;
+      --text-plum: #472134;
+      --text-muted: #7c4b64;
+      --card-glass: rgba(255, 255, 255, 0.88);
+      --shadow-dreamy: 0 16px 38px rgba(198, 78, 126, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.9) 0%, transparent 40%),
+        linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-blush) 55%, var(--bg-petal) 100%);
+      color: var(--text-plum);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .surprise-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #fff6f9 0%, #ffd9e7 65%, #ffc2d9 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .surprise-gate.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-card {
+      background: rgba(255, 255, 255, 0.93);
+      border: 2px dashed #f5b0ca;
+      border-radius: 36px;
+      padding: 40px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(190, 62, 112, 0.22);
+    }
+    .gate-emoji { font-size: 3.4rem; margin-bottom: 10px; }
+    .gate-card h2 { font-family: 'Dancing Script', cursive; font-size: 2.55rem; color: var(--rose-deep); margin-bottom: 8px; }
+    .gate-card p { color: var(--text-muted); margin-bottom: 22px; }
+
+    .page-content {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .page-content.visible { opacity: 1; transform: translateY(0); }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 20px 90px;
+    }
+
+    .cake-card {
+      position: relative;
+      background: var(--card-glass);
+      border: 2px solid #fff;
+      outline: 2px dashed rgba(230, 104, 151, 0.28);
+      outline-offset: -10px;
+      border-radius: 36px;
+      padding: 44px 24px 48px;
+      text-align: center;
+      box-shadow: var(--shadow-dreamy);
+      margin-bottom: 28px;
+    }
+
+    .cake-card h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.8rem, 6vw, 4.3rem);
+      color: var(--rose-deep);
+      margin-bottom: 8px;
+    }
+    .cake-card p { color: var(--text-muted); }
+
+    /* Interactive Big Cake Stage with Knife Cursor */
+    .cake-stage {
+      position: relative;
+      width: 380px;
+      max-width: 100%;
+      height: 310px;
+      margin: 22px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 50% 78%, rgba(232, 166, 193, 0.45), transparent 65%),
+        radial-gradient(circle, rgba(255, 240, 246, 0.92) 0%, rgba(255, 255, 255, 0.5) 78%);
+      border: 2px dashed #f7bad1;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .cake-stage.cutting-active {
+      cursor: none;
+    }
+
+    /* Custom Knife Cursor */
+    .knife-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 250;
+      pointer-events: none;
+      font-size: 2.85rem;
+      transform: translate(-50%, -50%) rotate(-38deg);
+      filter: drop-shadow(0 8px 12px rgba(71, 33, 52, 0.28));
+      display: none;
+      transition: transform 0.08s ease;
+    }
+
+    .knife-cursor.visible { display: block; }
+    .knife-cursor.swing { transform: translate(-50%, -50%) rotate(22deg) scale(1.16); }
+
+    /* Realistic Layered Birthday Cake */
+    .realistic-cake {
+      position: relative;
+      width: 270px;
+      height: 235px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .cake-half {
+      position: absolute;
+      bottom: 34px;
+      width: 124px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cake-half.left {
+      left: 11px;
+      transform-origin: bottom left;
+    }
+
+    .cake-half.right {
+      right: 11px;
+      transform-origin: bottom right;
+    }
+
+    .realistic-cake.cut .cake-half.left {
+      transform: translateX(-26px) rotate(-4deg);
+    }
+
+    .realistic-cake.cut .cake-half.right {
+      transform: translateX(26px) rotate(4deg);
+    }
+
+    /* Top Tier & Bottom Tier realistic frosting + sponge + filling */
+    .tier-top {
+      position: relative;
+      height: 62px;
+      width: 100%;
+      background:
+        linear-gradient(180deg,
+          #ffbdd6 0%,
+          #ff9bc2 26%,
+          #f6c78b 26%,
+          #f6c78b 48%,
+          #ff6b9d 48%,
+          #ff6b9d 58%,
+          #fff5f8 58%,
+          #fff5f8 68%,
+          #f6c78b 68%,
+          #f6c78b 92%,
+          #e88cb2 92%,
+          #e88cb2 100%
+        );
+      box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.65);
+    }
+
+    .tier-bottom {
+      position: relative;
+      height: 76px;
+      width: 108%;
+      margin-left: -4%;
+      background:
+        linear-gradient(180deg,
+          #ffb0cf 0%,
+          #f28ab4 24%,
+          #f3be7c 24%,
+          #f3be7c 47%,
+          #ff5e93 47%,
+          #ff5e93 57%,
+          #fff5f8 57%,
+          #fff5f8 67%,
+          #f3be7c 67%,
+          #f3be7c 92%,
+          #df7ca6 92%,
+          #df7ca6 100%
+        );
+      box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.55);
+    }
+
+    .cake-half.left .tier-top { border-radius: 18px 0 0 0; }
+    .cake-half.right .tier-top { border-radius: 0 18px 0 0; }
+    .cake-half.left .tier-bottom { border-radius: 16px 0 0 12px; }
+    .cake-half.right .tier-bottom { border-radius: 0 16px 12px 0; }
+
+    /* Glossy pink frosting drip along top edges */
+    .drip-edge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: linear-gradient(180deg, #ffd1e3 0%, #ff8cb8 100%);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .drip-edge::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 0 0 999px 999px;
+      background: #ff8cb8;
+      box-shadow:
+        24px -2px 0 1px #ff8cb8,
+        52px 2px 0 -1px #ff8cb8,
+        78px -1px 0 1px #ff8cb8,
+        102px 1px 0 0 #ff8cb8;
+    }
+
+    /* Realistic Candles */
+    .candles-wrap {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 22px;
+      z-index: 6;
+    }
+
+    .candle-stick {
+      position: relative;
+      width: 10px;
+      height: 38px;
+      border-radius: 5px;
+      background: repeating-linear-gradient(
+        135deg,
+        #fff9fb 0px,
+        #fff9fb 5px,
+        #ff669e 5px,
+        #ff669e 10px
+      );
+      box-shadow: 0 3px 6px rgba(190, 62, 112, 0.25);
+    }
+
+    .candle-flame {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ffe066 45%, #ff6b35 100%);
+      box-shadow: 0 0 14px rgba(255, 196, 48, 0.95);
+      animation: realisticFlame 0.35s infinite alternate;
+    }
+
+    .realistic-cake.cut .candle-flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+    }
+
+    @keyframes realisticFlame {
+      from { transform: translateX(-50%) scale(0.94) rotate(-2deg); }
+      to   { transform: translateX(-50%) scale(1.08) rotate(3deg); }
+    }
+
+    /* Porcelain Cake Pedestal Stand */
+    .cake-stand-top {
+      position: absolute;
+      bottom: 22px;
+      width: 288px;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #ffe0ec 75%, #f5bfd4 100%);
+      box-shadow: 0 6px 14px rgba(150, 45, 88, 0.18);
+    }
+
+    .cake-stand-base {
+      position: absolute;
+      bottom: 6px;
+      width: 132px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffd6e6 0%, #f3aec9 100%);
+      box-shadow: 0 8px 16px rgba(150, 45, 88, 0.22);
+    }
+
+    .status {
+      font-weight: 600;
+      color: var(--rose-deep);
+      margin-bottom: 16px;
+      min-height: 24px;
+    }
+
+    /* Full-Page Flower Shower Layer */
+    .flower-shower-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 265;
+      overflow: hidden;
+    }
+
+    .falling-flower {
+      position: absolute;
+      top: -60px;
+      left: var(--x);
+      font-size: var(--size);
+      opacity: 0.96;
+      filter: drop-shadow(0 6px 10px rgba(190, 62, 112, 0.2));
+      animation: flowerFall var(--duration) linear var(--delay) forwards;
+    }
+
+    @keyframes flowerFall {
+      0% {
+        transform: translate3d(0, -40px, 0) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translate3d(var(--sway), 50vh, 0) rotate(180deg);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate3d(calc(var(--sway) * -0.5), 108vh, 0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Middle Tricky Next Button Zone */
+    .middle-tricky-zone {
+      position: relative;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px dashed #f7b8cf;
+      border-radius: 30px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .tricky-mover {
+      display: inline-block;
+      transition: transform 0.22s ease;
+    }
+
+    .btn-cute {
+      display: inline-block;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--rose-main), var(--rose-deep));
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(190, 62, 112, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-cute:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(190, 62, 112, 0.34);
+    }
+
+    .tricky-status {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--rose-deep);
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(71, 33, 52, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 280;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff9fb;
+      border: 2px solid #ffc7dc;
+      border-radius: 30px;
+      max-width: 420px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(71, 33, 52, 0.28);
+    }
+    .modal-box h3 { font-family: 'Dancing Script', cursive; font-size: 2.3rem; color: var(--rose-deep); margin-bottom: 8px; }
+    .modal-box p { color: var(--text-plum); margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <!-- Custom Knife Cursor -->
+  <div class="knife-cursor" id="knifeCursor">🔪</div>
+
+  <!-- Full-Page Flower Shower Container -->
+  <div class="flower-shower-layer" id="flowerShowerLayer"></div>
+
+  <!-- Surprise Gate -->
+  <div class="surprise-gate" id="surpriseGate">
+    <div class="gate-card">
+      <div class="gate-emoji">🎂🌸🔪</div>
+      <h2>Layered Cake &amp; Flower Shower!</h2>
+      <p>Tap below to reveal your layered cake, grab the knife cursor, and slice it for a full-page flower shower.</p>
+      <button class="btn-cute" id="openGateBtn" type="button">Reveal Layered Cake 🎂</button>
+    </div>
+  </div>
+
+  <!-- Main Page Content -->
+  <div class="page-content" id="pageContent">
+    <main class="container">
+      <section class="cake-card">
+        <h1>Slice Your Birthday Cake!</h1>
+        <p>Swipe your knife across the cake or tap it to slice through the layers and shower the page with flowers 🌸</p>
+
+        <div class="cake-stage" id="cakeStage">
+          <div class="realistic-cake" id="realisticCake">
+            <div class="candles-wrap">
+              <div class="candle-stick"><span class="candle-flame"></span></div>
+              <div class="candle-stick"><span class="candle-flame"></span></div>
+              <div class="candle-stick"><span class="candle-flame"></span></div>
+            </div>
+
+            <div class="cake-half left">
+              <div class="tier-top"><div class="drip-edge"></div></div>
+              <div class="tier-bottom"><div class="drip-edge"></div></div>
+            </div>
+
+            <div class="cake-half right">
+              <div class="tier-top"><div class="drip-edge"></div></div>
+              <div class="tier-bottom"><div class="drip-edge"></div></div>
+            </div>
+
+            <div class="cake-stand-top"></div>
+            <div class="cake-stand-base"></div>
+          </div>
+        </div>
+
+        <div class="status" id="statusText">Drag or tap the cake with your knife to cut! 🔪</div>
+        <div>
+          <button class="btn-cute" id="showerAgainBtn" type="button">More Flowers 🌸</button>
+          <button class="btn-cute" id="resetCakeBtn" type="button">Reset Whole Cake 🎂</button>
+        </div>
+      </section>
+
+      <!-- Middle Tricky Next/Home Button -->
+      <div class="middle-tricky-zone">
+        <div class="tricky-mover" id="trickyMover">
+          <a class="btn-cute" id="trickyNextBtn" href="index.html">← Back to Home 💌</a>
+        </div>
+        <div class="tricky-status" id="trickyStatus">Catch me to head back to Home! 😉</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Celebration Modal -->
+  <div class="modal-backdrop" id="wishPop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">🌸🌺🌷💖</div>
+      <h3>Flower Shower &amp; Sweet Slice!</h3>
+      <p>Your birthday cake is cut and petals are showering all over! Wishing you a blooming, magical year ahead.</p>
+      <button class="btn-cute" id="closeWishPop" type="button">Enjoy the Shower 🌸</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('openGateBtn').addEventListener('click', () => {
+      document.getElementById('surpriseGate').classList.add('unlocked');
+      document.getElementById('pageContent').classList.add('visible');
+    });
+
+    const cakeStage = document.getElementById('cakeStage');
+    const realisticCake = document.getElementById('realisticCake');
+    const knifeCursor = document.getElementById('knifeCursor');
+    const flowerShowerLayer = document.getElementById('flowerShowerLayer');
+    const statusText = document.getElementById('statusText');
+    const wishPop = document.getElementById('wishPop');
+    const resetCakeBtn = document.getElementById('resetCakeBtn');
+    const showerAgainBtn = document.getElementById('showerAgainBtn');
+
+    let isCut = false;
+    let isDragging = false;
+    let startX = null;
+
+    function startFlowerShower(count = 75) {
+      const flowers = ['🌸', '🌺', '🌷', '🌹', '💐', '🌼', '🪷', '✨'];
+      for (let i = 0; i < count; i++) {
+        const flower = document.createElement('span');
+        flower.className = 'falling-flower';
+        flower.textContent = flowers[i % flowers.length];
+
+        const x = `${Math.random() * 100}vw`;
+        const size = `${1.35 + Math.random() * 1.35}rem`;
+        const duration = `${2.6 + Math.random() * 2.4}s`;
+        const delay = `${Math.random() * 0.9}s`;
+        const sway = `${(Math.random() - 0.5) * 140}px`;
+
+        flower.style.setProperty('--x', x);
+        flower.style.setProperty('--size', size);
+        flower.style.setProperty('--duration', duration);
+        flower.style.setProperty('--delay', delay);
+        flower.style.setProperty('--sway', sway);
+
+        flowerShowerLayer.appendChild(flower);
+
+        const totalMs = (parseFloat(duration) + parseFloat(delay)) * 1000 + 200;
+        setTimeout(() => flower.remove(), totalMs);
+      }
+    }
+
+    function cutCakeNow() {
+      if (isCut) return;
+      isCut = true;
+      realisticCake.classList.add('cut');
+      knifeCursor.classList.add('swing');
+      setTimeout(() => knifeCursor.classList.remove('swing'), 260);
+      statusText.textContent = 'Cake cut! A full-page flower shower is falling! 🌸🌺🌷';
+      startFlowerShower(80);
+      setTimeout(() => wishPop.classList.add('open'), 450);
+    }
+
+    cakeStage.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') {
+        knifeCursor.classList.add('visible');
+        cakeStage.classList.add('cutting-active');
+      }
+    });
+
+    cakeStage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') {
+        knifeCursor.style.left = `${e.clientX}px`;
+        knifeCursor.style.top = `${e.clientY}px`;
+      }
+      if (isDragging && startX !== null && Math.abs(e.clientX - startX) > 40) {
+        cutCakeNow();
+      }
+    });
+
+    cakeStage.addEventListener('pointerleave', () => {
+      knifeCursor.classList.remove('visible');
+      cakeStage.classList.remove('cutting-active');
+      isDragging = false;
+      startX = null;
+    });
+
+    cakeStage.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      knifeCursor.style.left = `${e.clientX}px`;
+      knifeCursor.style.top = `${e.clientY}px`;
+      knifeCursor.classList.add('visible', 'swing');
+      setTimeout(() => knifeCursor.classList.remove('swing'), 220);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDragging) {
+        cutCakeNow();
+      }
+      isDragging = false;
+      startX = null;
+    });
+
+    showerAgainBtn.addEventListener('click', () => startFlowerShower(65));
+
+    resetCakeBtn.addEventListener('click', () => {
+      isCut = false;
+      realisticCake.classList.remove('cut');
+      statusText.textContent = 'Drag or tap the cake with your knife to cut! 🔪';
+    });
+
+    document.getElementById('closeWishPop').addEventListener('click', () => wishPop.classList.remove('open'));
+    wishPop.addEventListener('click', (e) => { if (e.target === wishPop) wishPop.classList.remove('open'); });
+
+    const trickyMover = document.getElementById('trickyMover');
+    const trickyNextBtn = document.getElementById('trickyNextBtn');
+    const trickyStatus = document.getElementById('trickyStatus');
+    let dodges = 0;
+
+    function dodgeNext(e) {
+      if (dodges < 3) {
+        if (e) e.preventDefault();
+        dodges++;
+        const dx = (dodges % 2 === 0 ? -1 : 1) * (55 + dodges * 22);
+        const dy = dodges === 2 ? -10 : 8;
+        trickyMover.style.transform = `translate(${dx}px, ${dy}px)`;
+        const msgs = [
+          'Not yet! Catch me again 🌸',
+          'One more dodge! ✨',
+          'Okay I stopped—back to Home! 💖'
+        ];
+        trickyStatus.textContent = msgs[dodges - 1];
+      } else {
+        trickyMover.style.transform = 'translate(0px, 0px)';
+      }
+    }
+
+    trickyNextBtn.addEventListener('mouseenter', dodgeNext);
+    trickyNextBtn.addEventListener('click', dodgeNext);
+  </script>
+</body>
+</html>

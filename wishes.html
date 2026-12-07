@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year Ahead Wishes 🎀 | Happy Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fff7fa; --bg-blush: #ffe3ed; --bg-petal: #ffd2e3;
+      --rose-main: #e66897; --rose-deep: #be3e70;
+      --text-plum: #472134; --text-muted: #7c4b64;
+      --card-glass: rgba(255, 255, 255, 0.88); --shadow-dreamy: 0 16px 38px rgba(198, 78, 126, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.9) 0%, transparent 38%),
+        linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-blush) 55%, var(--bg-petal) 100%);
+      color: var(--text-plum); min-height: 100vh; line-height: 1.6;
+    }
+
+    .surprise-gate {
+      position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle at top, #fff6f9 0%, #ffd9e7 65%, #ffc2d9 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .surprise-gate.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate-card {
+      background: rgba(255, 255, 255, 0.93); border: 2px dashed #f5b0ca; border-radius: 36px;
+      padding: 40px 28px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 22px 54px rgba(190, 62, 112, 0.22);
+    }
+    .gate-emoji { font-size: 3.4rem; margin-bottom: 10px; }
+    .gate-card h2 { font-family: 'Dancing Script', cursive; font-size: 2.55rem; color: var(--rose-deep); margin-bottom: 8px; }
+    .gate-card p { color: var(--text-muted); margin-bottom: 22px; }
+
+    .page-content { opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .page-content.visible { opacity: 1; transform: translateY(0); }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 36px 20px 90px; }
+
+    .page-header {
+      text-align: center; background: var(--card-glass); border: 2px solid #fff;
+      border-radius: 34px; padding: 32px 22px; box-shadow: var(--shadow-dreamy); margin-bottom: 28px;
+    }
+    .page-header h1 { font-family: 'Dancing Script', cursive; font-size: clamp(2.6rem, 6vw, 4rem); color: var(--rose-deep); }
+    .page-header p { color: var(--text-muted); }
+
+    .wishes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .wish-card {
+      background: var(--card-glass); border: 2px solid #fff; border-radius: 28px; padding: 24px 20px;
+      text-align: center; box-shadow: var(--shadow-dreamy); cursor: pointer; transition: transform 0.2s ease;
+    }
+    .wish-card:hover { transform: translateY(-4px); }
+    .wish-card .icon { font-size: 2.2rem; margin-bottom: 8px; display: block; }
+    .wish-card h2 { font-size: 1.05rem; color: var(--rose-deep); margin-bottom: 6px; }
+    .wish-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+    .middle-tricky-zone {
+      position: relative; min-height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.65); border: 2px dashed #f7b8cf; border-radius: 30px;
+      padding: 22px 18px; text-align: center;
+    }
+
+    .btn-cute {
+      display: inline-block; text-decoration: none;
+      background: linear-gradient(135deg, var(--rose-main), var(--rose-deep)); color: #fff; border: none;
+      padding: 13px 26px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(190, 62, 112, 0.25); transition: transform 0.22s ease;
+    }
+    .btn-cute:hover { transform: translateY(-2px); }
+
+    .tricky-status { font-size: 0.82rem; font-weight: 600; color: var(--rose-deep); margin-top: 10px; min-height: 20px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(71, 33, 52, 0.48); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff9fb; border: 2px solid #ffc7dc; border-radius: 30px; max-width: 420px; width: 100%;
+      padding: 28px 24px; text-align: center; box-shadow: 0 22px 54px rgba(71, 33, 52, 0.28);
+    }
+    .modal-box h3 { font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: var(--rose-deep); margin-bottom: 10px; }
+    .modal-box p { color: var(--text-plum); margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="surprise-gate" id="surpriseGate">
+    <div class="gate-card">
+      <div class="gate-emoji">🎀🌸✨</div>
+      <h2>Secret Wishes Inside!</h2>
+      <p>Tap below to unwrap your year-ahead wishes and pop-up blessings.</p>
+      <button class="btn-cute" id="openGateBtn" type="button">Unwrap Year Wishes 🎀</button>
+    </div>
+  </div>
+
+  <div class="page-content" id="pageContent">
+    <main class="container">
+      <header class="page-header">
+        <h1>Wishes For Your Year</h1>
+        <p>Click a wish card to pop out an extra blessing ✨</p>
+      </header>
+
+      <section class="wishes-grid">
+        <div class="wish-card" data-title="Sweet Treats &amp; Joy"
+          data-detail="May every week bring a little surprise that makes you smile—from strawberry pastries to unexpected good news.">
+          <span class="icon">🍓</span>
+          <h2>Sweet Joy</h2>
+          <p>Tap for bonus wish</p>
+        </div>
+
+        <div class="wish-card" data-title="Soft Confidence"
+          data-detail="May you always walk into every room knowing how special, bright, and lovable you truly are.">
+          <span class="icon">🌷</span>
+          <h2>Soft Glow</h2>
+          <p>Tap for bonus wish</p>
+        </div>
+
+        <div class="wish-card" data-title="Dream Milestones"
+          data-detail="May your goals fall into place smoothly and every quiet effort turn into something you're proud of.">
+          <span class="icon">🎀</span>
+          <h2>Big Dreams</h2>
+          <p>Tap for bonus wish</p>
+        </div>
+      </section>
+
+      <!-- Middle Tricky Next Button -->
+      <div class="middle-tricky-zone">
+        <a class="btn-cute" id="trickyNextBtn" href="cake.html">Next: Make a Wish 🎂 →</a>
+        <div class="tricky-status" id="trickyStatus">Catch me to reach the birthday cake! 😉</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="wishModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="font-size: 2.2rem; margin-bottom: 6px;">💖✨</div>
+      <h3 id="wTitle">Wish</h3>
+      <p id="wDetail">Detail</p>
+      <button class="btn-cute" id="closeWishModal" type="button">Claim Wish 🌸</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('openGateBtn').addEventListener('click', () => {
+      document.getElementById('surpriseGate').classList.add('unlocked');
+      document.getElementById('pageContent').classList.add('visible');
+    });
+
+    const trickyNextBtn = document.getElementById('trickyNextBtn');
+    const trickyStatus = document.getElementById('trickyStatus');
+    let dodges = 0;
+
+    function dodgeNext(e) {
+      if (dodges < 3) {
+        if (e) e.preventDefault();
+        dodges++;
+        const dx = (Math.random() - 0.5) * 190;
+        const dy = (Math.random() - 0.5) * 32;
+        trickyNextBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+        const msgs = [
+          'Missed me! Try again 🌸',
+          'Almost got the cake button! ✨',
+          'Okay I stopped—click for cake! 🎂'
+        ];
+        trickyStatus.textContent = msgs[dodges - 1];
+      }
+    }
+
+    trickyNextBtn.addEventListener('mouseenter', dodgeNext);
+    trickyNextBtn.addEventListener('click', dodgeNext);
+
+    const wishModal = document.getElementById('wishModal');
+    document.querySelectorAll('.wish-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.getElementById('wTitle').textContent = card.dataset.title;
+        document.getElementById('wDetail').textContent = card.dataset.detail;
+        wishModal.classList.add('open');
+      });
+    });
+
+    document.getElementById('closeWishModal').addEventListener('click', () => wishModal.classList.remove('open'));
+    wishModal.addEventListener('click', (e) => { if (e.target === wishModal) wishModal.classList.remove('open'); });
+  </script>
+</body>
+</html>
